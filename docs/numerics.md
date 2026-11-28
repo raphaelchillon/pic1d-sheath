@@ -22,13 +22,13 @@ $$v^{n+1/2} = v^{n-1/2} + \Delta t \frac{q}{m}E^n, \qquad x^{n+1} = x^n + \Delta
 
 The scheme has used the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's proceed to the comparison with the explicit Euler scheme.
 
-Using Taylor, we can use x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2}$ a(t) + ... 
+Using Taylor, we can use $x(t+\Delta t) = x(t) + \Delta t v(t) + \frac{\Delta t^2}{2} a(t) + \dots$
 
-Euler uses x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) and is thus making a $O(\Delta t^2)$ error on each step. Leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t+$\Delta t$/2). 
+Euler uses $x(t+\Delta t) = x(t) + \Delta t v(t)$ and is thus making a $O(\Delta t^2)$ error on each step. Leapfrog is using $x(t+\Delta t) = x(t) + \Delta t v(t+\Delta t/2)$.
 
-Now, v(t+$\Delta t$/2) = v(t) + $\frac{\Delta t}{2} a(t) + \frac{\Delta t^2}{8} \times$ da/dt + ... . Thus, we have x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2} \times$ a(t) + $\frac{\Delta t^3}{8} \times$ da/dt + ... . 
+Now, $v(t+\Delta t/2) = v(t) + \frac{\Delta t}{2} a(t) + \frac{\Delta t^2}{8} \frac{da}{dt} + \dots$ Thus, we have $x(t+\Delta t) = x(t) + \Delta t v(t) + \frac{\Delta t^2}{2} a(t) + \frac{\Delta t^3}{8} \frac{da}{dt} + \dots$
 
-Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2} \times$ a(t), it is making a $O(\Delta t^3)$ error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time t takes t/$\Delta t$ steps, so the error per step adds up to $O(\Delta t^2)$ at the end for the leapfrog (second order), and $O(\Delta t)$ for Euler (first order).
+Because the leapfrog is using $x(t+\Delta t) = x(t) + \Delta t v(t) + \frac{\Delta t^2}{2} a(t)$, it is making a $O(\Delta t^3)$ error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time $t$ takes $t/\Delta t$ steps, so the error per step adds up to $O(\Delta t^2)$ at the end for the leapfrog (second order), and $O(\Delta t)$ for Euler (first order).
 
 
 
@@ -40,7 +40,7 @@ $v^{-1/2} = v^0 - \frac{\Delta t}{2}\frac{q}{m}E^0.$
 
 **Energy diagnostic.** Since $x$ and $v$ are not known at the same time, the energy at time $n$ uses the average of the two surrounding velocities:
 
-$W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)$, where U = $\frac{x^2}{2}$ for the harmonic test
+$W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)$, where $U = x^2/2$ for the harmonic test.
 
 ## 2. Stability analysis
 
@@ -58,8 +58,8 @@ $$r^2 - (2 - \Delta t^2) r + 1 = 0,$$
 
 whose discriminant is $D = (2-\Delta t^2)^2 - 4 = \Delta t^2(\Delta t^2 - 4)$ and whose roots satisfy $r_1 r_2 = 1$.
 
-- **$\Delta t < 2$:** $D < 0$, the roots are complex conjugates. Since $r_1 r_2 = |r_1|^2 = 1$, both have modulus 1: the numerical solution oscillates with constant amplitude. The scheme is **stable**.
-- **$\Delta t > 2$:** $D > 0$, the roots are real. Their sum $2 - \Delta t^2$ is negative and their product is 1, so both are negative and one has modulus greater than 1: the solution grows exponentially while changing sign at every step. The scheme is **unstable**.
+- If $\Delta t < 2$: $D < 0$, the roots are complex conjugates. Since $r_1 r_2 = |r_1|^2 = 1$, both have modulus 1: the numerical solution oscillates with constant amplitude. The scheme is **stable**.
+- If $\Delta t > 2$: $D > 0$, the roots are real. Their sum $2 - \Delta t^2$ is negative and their product is 1, so both are negative and one has modulus greater than 1: the solution grows exponentially while changing sign at every step. The scheme is **unstable**.
 
 The stability condition is therefore, in physical units,
 
