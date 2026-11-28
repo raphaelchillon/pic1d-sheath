@@ -85,7 +85,7 @@ The leapfrog matches it to round-off ($`\sim 10^{-16}`$): for a constant force, 
 ![Leapfrog on the uniform test, dt = 0.1](figures/leapfrog_uniform_dt0.1.png)
 
 
-*Figure 2 - Top: the leapfrog has the exact theoretical position. This is due to the successive derivatives of the acceleration being 0, thus, the leapfrog is exactly the taylor identity. Bottom: the leapfrog matches the results to round-off (around $`10^{-16}`$), which slowly accumulates with the number of operations.*
+*Figure 2 - Top: the leapfrog has the exact theoretical position. This is due to the successive derivatives of the acceleration being 0, thus, the leapfrog is exactly the Taylor identity. Bottom: the leapfrog matches the results to round-off (around $`10^{-16}`$), which slowly accumulates with the number of operations.*
 
 ### 3.2 Harmonic potential
 

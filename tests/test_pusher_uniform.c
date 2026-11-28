@@ -50,7 +50,7 @@ int main(void){
 
     }
 
-    double *E_field = calloc(electron.number,sizeof(double));   //initialisation of the field on each particles (here it's uniform)
+    double *E_field = calloc(electron.number,sizeof(double));   //initialisation of the field on each particle (here it's uniform)
 
     if (E_field == NULL){return 1;} //checking for NULL pointer E_field
 

@@ -40,18 +40,18 @@ int main(void){
     double temp_pos[electron.number]; // temporary position for W -> x^n when at time n+1 
     double temp_vel[electron.number]; // temporary velocity for W -> v^n-1/2 when at time n+1
 
-    double W_th[electron.number]; //theorical energy (it is conserved)
+    double W_th[electron.number]; //theoretical energy (it is conserved)
 
     double *E_field = calloc (electron.number, sizeof(double)); //initialization of the field
 
-    if (E_field == NULL || electron.p == NULL){     //checking whether the pointers works 
+    if (E_field == NULL || electron.p == NULL){     //checking whether the pointers work 
                            
         printf("Error : not enough memory\n");
         return 1;
 
     } 
 
-    for(int i=0; i<electron.number; i++){ //initialization of position, velocity, field & calcul of energy 
+    for(int i=0; i<electron.number; i++){ //initialization of position, velocity, field & computation of energy 
 
 
 
@@ -60,7 +60,7 @@ int main(void){
 
         E_field[i]= electron.p[i].x ; 
 
-        W_th[i] = 0.5 * electron.m * initial_vel[i]*initial_vel[i]  + initial_pos[i] * initial_pos[i] * 0.5 ; // theorical solution for energy.
+        W_th[i] = 0.5 * electron.m * initial_vel[i]*initial_vel[i]  + initial_pos[i] * initial_pos[i] * 0.5 ; // theoretical solution for energy.
 
 
     }
@@ -72,7 +72,7 @@ int main(void){
 
 
 
-/* PARTICLES PUSH -> We push x & v, then we compute the new field &  the energy (simulated & theorical)*/ 
+/* PARTICLES PUSH -> We push x & v, then we compute the new field &  the energy (simulated & theoretical)*/ 
 
     printf("#   time,   x(1),    x_th(1),     W(1),    Wth(1),      x(2),    x_th(2),     W(2),    Wth(2)   x(3),    x_th(3),     W(3),    Wth(3) \n");
 
@@ -105,7 +105,7 @@ int main(void){
 
 
 
-        double xth[electron.number]; // theorical position 
+        double xth[electron.number]; // theoretical position 
         double time = (j)*dt; // time 
         double W[electron.number];  // Simulated energy
 
@@ -118,7 +118,7 @@ int main(void){
 
         for(int i=0; i<electron.number; i++){ //iteration for printing data
 
-            xth[i]=initial_pos[i]*cos(time) + initial_vel[i]*sin(time); // theorical solution for harmonic oscillator with x0 & v0 as initial values. 
+            xth[i]=initial_pos[i]*cos(time) + initial_vel[i]*sin(time); // theoretical solution for harmonic oscillator with x0 & v0 as initial values. 
 
             double mean_velocity = ( electron.p[i].v + temp_vel[i] ) * 0.5; // average of v(n-1/2) and v(n+1/2): x and v must be taken at the same time
 
