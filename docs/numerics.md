@@ -44,7 +44,7 @@ $$W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n).$$
 
 ## 2. Stability analysis
 
-Consider an electron ($q/m = -1$) in the harmonic field $E = x$, i.e. $\ddot{x} = -x$, the normalized plasma oscillation. The scheme reads
+Consider an electron ($q/m = -1$) in the field $E = x$, i.e. $\ddot{x} = -x$, the normalized plasma oscillation. The scheme reads
 
 $$v^{n+1/2} = v^{n-1/2} - \Delta t\, x^n, \qquad x^{n+1} = x^n + \Delta t\, v^{n+1/2}.$$
 
@@ -87,7 +87,7 @@ The leapfrog matches it to round-off ($\sim 10^{-16}$): for a constant force, th
 
 *Figure 2 - Top: the leapfrog has the exact theorical position. This is due to the successives derivatives of the acceleration being 0, thus, the leapfrog is exactly the taylor identity. Bottom: the leapfrog matches the results to round-off (around $10^{-16}$), thus, the error accumulates over time.*
 
-### 3.2 Harmonic field
+### 3.2 Harmonic potential
 
 Three electrons start at $x_0 = 0.5,\ 1,\ 2$ with $v_0 = 1$ in the field $E = x$, and are followed for 100 periods with $\Delta t = 0.1$ (`tests/test_pusher_harmonic.c`). The exact solution is $x(t) = x_0\cos t + v_0 \sin t$, with constant energy $W = (v_0^2 + x_0^2)/2$.
 
