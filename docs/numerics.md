@@ -20,15 +20,15 @@ Each time step first updates the velocity with the field at time $n$, then the p
 
 $$v^{n+1/2} = v^{n-1/2} + \Delta t\,\frac{q}{m}E^n, \qquad x^{n+1} = x^n + \Delta t\, v^{n+1/2}.$$
 
-The scheme used the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's compare it to Euler. 
+The scheme has used the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's proceed to the comparison with the explicit Euler scheme.
 
 Using Taylor, we can use x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}$ a(t) + ... 
 
 Euler uses x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) and is thus making a O(($\Delta t)^2 $ ) error on each step. Leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t+$\Delta t$/2). 
 
-Or, v(t+$\Delta t$/2) = v(t) + $ \frac{\Delta t}{2}a(t) + $ $ \frac{\Delta t^2}{8} \times$ da/dt + ... . Thus, we have x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t) + $ \frac{\Delta t^3}{8} \times$ da/dt + ... . 
+Now, v(t+$\Delta t$/2) = v(t) + $ \frac{\Delta t}{2}a(t) + $ $ \frac{\Delta t^2}{8} \times$ da/dt + ... . Thus, we have x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t) + $ \frac{\Delta t^3}{8} \times$ da/dt + ... . 
 
-Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t), it is making a O(($\Delta t)^3$) error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. 
+Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t), it is making a O(($\Delta t)^3$) error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time t takes t/$\Delta t$ steps, so the error per step adds up to $O(\Delta t^2)$ at the end for the leapfrog (second order), and $O(\Delta t)$ for Euler (first order).
 
 
 
@@ -36,11 +36,11 @@ Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac
 
 **Initialization.** Initial conditions give $x^0$ and $v^0$ at the same time. The velocity is set back by half a step before the first push (`velocity_setback` in `src/pusher.c`):
 
-$$v^{-1/2} = v^0 - \frac{\Delta t}{2}\frac{q}{m}E^0.$$
+$v^{-1/2} = v^0 - \frac{\Delta t}{2}\frac{q}{m}E^0.$
 
 **Energy diagnostic.** Since $x$ and $v$ are not known at the same time, the energy at time $n$ uses the average of the two surrounding velocities:
 
-$$W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n).$$
+$ W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)$, where U = $\frac{x^2}{2}$ for the harmonic test
 
 ## 2. Stability analysis
 
@@ -70,7 +70,7 @@ However, accuracy requires much smaller steps, and this is well represented with
 ![Stability test for dt = 1.99 and dt = 2.1, Harmonic oscillations](figures/stability_dt1.99_vs_2.1.png)
 
 
-*Figure 1 - Top: the leapfrog keeps oscillating around the theorical energy value. This is due to our mean velocity approximation : when the particle is at x = 0, its velocity is at a maximum, thus, the mean velocity is less than the theorical one, and so is W. When the particle is at its maximum position, the velocity is 0 and it's average value is the same. Thus, there is an oscillation. Bottom: the energy is clearly unstable, and diverges to + $\infty$. Obtained by setting `dt` by hand in `tests/test_pusher_harmonic.c`.*
+**Figure 1 - Top: the energy stays bounded, but oscillates far from the theoretical value (up to about 50 times). Near the stability limit, the numerical oscillation is strongly distorted: the amplitude of x reaches about 10, instead of about 1.4. Bottom: the energy is clearly unstable and grows exponentially. Obtained by setting `dt` by hand in `tests/test_pusher_harmonic.c`.*
 
 ## 3. Validation
 
@@ -85,7 +85,7 @@ The leapfrog matches it to round-off ($\sim 10^{-16}$): for a constant force, th
 ![Leapfrog on the uniform test, dt = 0.1](figures/leapfrog_uniform_dt0.1.png)
 
 
-*Figure 2 - Top: the leapfrog has the exact theorical position. This is due to the successives derivatives of the acceleration being 0, thus, the leapfrog is exactly the taylor identity. Bottom: the leapfrog matches the results to round-off (around $10^{-16}$), thus, the error accumulates over time.*
+*Figure 2 - Top: the leapfrog has the exact theoretical position. This is due to the successive derivatives of the acceleration being 0, thus, the leapfrog is exactly the taylor identity. Bottom: the leapfrog matches the results to round-off (around $10^{-16}$), which slowly accumulates with the number of operations.*
 
 ### 3.2 Harmonic potential
 
@@ -93,7 +93,7 @@ Three electrons start at $x_0 = 0.5,\ 1,\ 2$ with $v_0 = 1$ in the field $E = x$
 
 ![Leapfrog on the harmonic test, dt = 0.1](figures/leapfrog_harmonic_dt0.1.png)
 
-*Figure 3 - Particle 2 ($x_0 = 1$, $v_0 = 1$), $\Delta t\,\omega_p = 0.1$. Top: the leapfrog keeps the exact amplitude but gradually drifts ahead in phase. Bottom: the energy oscillates within about $\pm 0.13\,\%$ of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift.*
+*Figure 3 - Particle 2 ($x_0 = 1$, $v_0 = 1$), $\Delta t\,\omega_p = 0.1$. Top: the leapfrog keeps the exact amplitude but gradually drifts ahead in phase. Bottom: the energy oscillates within about $\pm 0.13\,\%$ of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (visible in `output/harmonic.txt`); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
 
 
 
@@ -134,7 +134,7 @@ which grows linearly in time and is second order in $\Delta t$.
 
 ### Stable does not mean accurate.
 
-At $\Delta t\,\omega_p = 1.99$ the scheme is stable, yet the energy reaches about 50 times its exact value (Figure 2). Physical results require $\omega_p \Delta t \ll 2$.
+At $\Delta t\,\omega_p = 1.99$ the scheme is stable, yet the energy reaches about 50 times its exact value (Figure 1). Physical results require $\omega_p \Delta t \ll 2$.
 
 
 ### Prescribed fields only. 
