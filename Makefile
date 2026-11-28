@@ -31,7 +31,6 @@ test: $(TESTS)
 figures: test
 	python3 scripts/plot_uniform.py
 	python3 scripts/plot_harmonic.py
-	python3 scripts/plot_harmonic_stability.py
 
 # Remove everything that can be regenerated
 clean:
