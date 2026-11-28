@@ -48,7 +48,7 @@ int main(void){
                            
         printf("Error : not enough memory\n");
         return 1;
-        
+
     } 
 
     for(int i=0; i<electron.number; i++){ //initialization of position, velocity, field & calcul of energy 
