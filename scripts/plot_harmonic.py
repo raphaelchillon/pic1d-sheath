@@ -1,41 +1,43 @@
-"""Plots of the pusher in harmonic electrostatic field"""
+"""Leapfrog on the harmonic test: phase error but bounded energy.
+
+Reads output/harmonic.txt, written by tests/test_pusher_harmonic.c,
+and plots particle 2 (x0 = 1, v0 = 1) at early and late times.
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 
-t, x_1, x_th1, W_1, W_th1, x_2, x_th2, W_2, W_th2, x_3, x_th3, W_3, W_th3 = np.loadtxt("output/harmonic.txt", unpack=True) 
-fig, (ax1, ax2, ax3, ax4,ax5,ax6) = plt.subplots(6, 1, sharex=True, figsize=(8, 14))
+# Particle 2 is in columns 5 to 8 of output/harmonic.txt (see its header).
+t, x, x_th, W, W_th = np.loadtxt("output/harmonic.txt",
+                                 usecols=(0, 5, 6, 7, 8), unpack=True)
 
-ax1.plot(t, x_th1, "-", label="exact solution of particle 1")
-ax1.plot(t, x_1, "-", markersize=3, label="leapfrog of particle 1")
-ax1.set_ylabel("position x/λ_D")
-ax1.legend(loc="upper right")
+# 2 rows (x, then W) x 2 columns (early times, late times).
+# sharex="col": both panels of a column share the same time axis.
+# sharey="row": both panels of a row share the same vertical scale.
+fig, axes = plt.subplots(2, 2, sharex="col", sharey="row", figsize=(10, 6))
 
-ax2.plot(t, x_th2, "-", label="exact solution of particle 2")
-ax2.plot(t, x_2, "-", markersize=3, label="leapfrog of particle 2")
-ax2.set_ylabel("position x/λ_D")
-ax2.legend(loc="upper right")
+windows = [(0, 30), (600, 628)]
+titles = ["First periods", "Last periods"]
 
-ax3.plot(t, x_th3, "-", label="exact solution of particle 3")
-ax3.plot(t, x_3, "-", markersize=3, label="leapfrog of particle 3")
-ax3.set_ylabel("position x/λ_D")
-ax3.legend(loc="upper right")
+for col in range(2):
+    ax_x = axes[0, col]  # top row: position
+    ax_W = axes[1, col]  # bottom row: energy
 
-ax4.plot(t, W_th1, "-", label="exact solution of particle 1")
-ax4.plot(t, W_1, "-", markersize=3, label="leapfrog of particle 1")
-ax4.set_ylabel("Energy W")
-ax4.legend(loc="upper right")
+    ax_x.plot(t, x_th, "-", label="exact solution")
+    ax_x.plot(t, x, "--", label="leapfrog")
+    ax_W.plot(t, W_th, "-")
+    ax_W.plot(t, W, "--")
 
-ax5.plot(t, W_th2, "-", label="exact solution of particle 2")
-ax5.plot(t, W_2, "-", markersize=3, label="leapfrog of particle 2")
-ax5.set_ylabel("Energy W")
-ax5.legend(loc="upper right")
+    ax_x.set_xlim(windows[col])
+    ax_x.set_title(titles[col])
+    ax_W.set_xlabel(r"$t\,\omega_p$")
+    ax_W.ticklabel_format(axis="y", useOffset=False)
 
-ax6.plot(t, W_th3, "-", label="exact solution of particle 3")
-ax6.plot(t, W_3, "-", markersize=3, label="leapfrog of particle 3")
-ax6.set_ylabel("Energy W")
-ax6.legend(loc="upper right")
+axes[0, 0].set_ylabel(r"$x/\lambda_D$")
+axes[1, 0].set_ylabel(r"$W/(k_B T_e)$")
 
-ax1.set_xlim(600, 628)
-fig.tight_layout()
+handles, labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="upper center", ncol=2)
+fig.tight_layout(rect=(0, 0, 1, 0.94))
+
 fig.savefig("output/harmonic.png", dpi=150)
 print("Saved in output/harmonic.png")
