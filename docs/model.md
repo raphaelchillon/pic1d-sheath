@@ -1,4 +1,4 @@
-# Notes about the sheath project (Draft)
+# Notes about the sheath project
 
 ## Objectives
 
