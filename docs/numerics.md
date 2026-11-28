@@ -20,7 +20,7 @@ Each time step first updates the velocity with the field at time $`n`$, then the
 
 $$v^{n+1/2} = v^{n-1/2} + \Delta t \frac{q}{m}E^n, \qquad x^{n+1} = x^n + \Delta t  v^{n+1/2}.$$
 
-The scheme has used the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's proceed to the comparison with the explicit Euler scheme.
+The scheme has the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's proceed to the comparison with the explicit Euler scheme.
 
 Using Taylor, we can use $`x(t+\Delta t) = x(t) + \Delta t v(t) + \frac{\Delta t^2}{2} a(t) + \dots`$
 

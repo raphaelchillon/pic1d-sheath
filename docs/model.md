@@ -2,11 +2,11 @@
 
 ## Objectives
 
-This project aims to observe the evolution of the sheath, created on the grounded walls, due to a bounded plasma. Thus, I intend to measure its size and evolution on a said timescale. 
+This project aims to observe the evolution of the sheath, created on the grounded walls, due to a bounded plasma. Thus, I intend to measure its size and evolution over time. 
 
 ### System
 
-The system consists of a line where particles can travel onto, expanding on the x-axis from x=0 to x=L. It is bounded by two absorbing and grounded walls. 
+The system consists of a line where particles can travel, expanding on the x-axis from x=0 to x=L. It is bounded by two absorbing and grounded walls. 
 The division of the system will be done on a constant step $\Delta x$.
 
 ## Model 
@@ -27,7 +27,7 @@ Because of assumption 1, we are not allowing any ionization. Thus, we need anoth
 
 - [5] For each electron lost in the walls, a pair will be created at the center of the system, far from the walls, to describe the ionization process. However if an ion touches the walls, we remove it as the creation of another pair would just result in the infinite augmentation of the particles density, which is not possible. 
 
-- [6] For each pair created, the electrons will have a designated velocity chosen randomly according to a gaussian curve.
+- [6] For each pair created, the electrons and the ions will have a designated velocity chosen randomly according to a gaussian curve.
 
 
 
