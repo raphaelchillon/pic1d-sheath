@@ -18,17 +18,17 @@ v    :  v^{n-1/2}          v^{n+1/2}
 
 Each time step first updates the velocity with the field at time $n$, then the position with the new velocity:
 
-$$v^{n+1/2} = v^{n-1/2} + \Delta t\,\frac{q}{m}E^n, \qquad x^{n+1} = x^n + \Delta t\, v^{n+1/2}.$$
+$$v^{n+1/2} = v^{n-1/2} + \Delta t \frac{q}{m}E^n, \qquad x^{n+1} = x^n + \Delta t  v^{n+1/2}.$$
 
 The scheme has used the same cost as the explicit Euler scheme (one field evaluation per step). Furthermore, let's proceed to the comparison with the explicit Euler scheme.
 
-Using Taylor, we can use x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}$ a(t) + ... 
+Using Taylor, we can use x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2}$ a(t) + ... 
 
-Euler uses x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) and is thus making a O(($\Delta t)^2 $ ) error on each step. Leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t+$\Delta t$/2). 
+Euler uses x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) and is thus making a $O(\Delta t^2)$ error on each step. Leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t+$\Delta t$/2). 
 
-Now, v(t+$\Delta t$/2) = v(t) + $ \frac{\Delta t}{2}a(t) + $ $ \frac{\Delta t^2}{8} \times$ da/dt + ... . Thus, we have x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t) + $ \frac{\Delta t^3}{8} \times$ da/dt + ... . 
+Now, v(t+$\Delta t$/2) = v(t) + $\frac{\Delta t}{2} a(t) + \frac{\Delta t^2}{8} \times$ da/dt + ... . Thus, we have x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2} \times$ a(t) + $\frac{\Delta t^3}{8} \times$ da/dt + ... . 
 
-Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $ \frac{\Delta t^2}{2}  \times $ a(t), it is making a O(($\Delta t)^3$) error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time t takes t/$\Delta t$ steps, so the error per step adds up to $O(\Delta t^2)$ at the end for the leapfrog (second order), and $O(\Delta t)$ for Euler (first order).
+Because the leapfrog is using x(t+$\Delta t$) = x(t) + $\Delta t$ v(t) + $\frac{\Delta t^2}{2} \times$ a(t), it is making a $O(\Delta t^3)$ error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time t takes t/$\Delta t$ steps, so the error per step adds up to $O(\Delta t^2)$ at the end for the leapfrog (second order), and $O(\Delta t)$ for Euler (first order).
 
 
 
@@ -40,21 +40,21 @@ $v^{-1/2} = v^0 - \frac{\Delta t}{2}\frac{q}{m}E^0.$
 
 **Energy diagnostic.** Since $x$ and $v$ are not known at the same time, the energy at time $n$ uses the average of the two surrounding velocities:
 
-$ W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)$, where U = $\frac{x^2}{2}$ for the harmonic test
+$W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)$, where U = $\frac{x^2}{2}$ for the harmonic test
 
 ## 2. Stability analysis
 
 Consider an electron ($q/m = -1$) in the field $E = x$, i.e. $\ddot{x} = -x$, the normalized plasma oscillation. The scheme reads
 
-$$v^{n+1/2} = v^{n-1/2} - \Delta t\, x^n, \qquad x^{n+1} = x^n + \Delta t\, v^{n+1/2}.$$
+$$v^{n+1/2} = v^{n-1/2} - \Delta t  x^n, \qquad x^{n+1} = x^n + \Delta t  v^{n+1/2}.$$
 
-Writing $\Delta t\, v^{n+1/2} = x^{n+1} - x^n$ and $\Delta t\, v^{n-1/2} = x^n - x^{n-1}$, the velocity can be eliminated:
+Writing $\Delta t  v^{n+1/2} = x^{n+1} - x^n$ and $\Delta t  v^{n-1/2} = x^n - x^{n-1}$, the velocity can be eliminated:
 
-$$x^{n+1} - (2 - \Delta t^2)\,x^n + x^{n-1} = 0.$$
+$$x^{n+1} - (2 - \Delta t^2) x^n + x^{n-1} = 0.$$
 
 Looking for solutions $x^n = r^n$ gives the characteristic equation
 
-$$r^2 - (2 - \Delta t^2)\,r + 1 = 0,$$
+$$r^2 - (2 - \Delta t^2) r + 1 = 0,$$
 
 whose discriminant is $D = (2-\Delta t^2)^2 - 4 = \Delta t^2(\Delta t^2 - 4)$ and whose roots satisfy $r_1 r_2 = 1$.
 
@@ -70,7 +70,7 @@ However, accuracy requires much smaller steps, and this is well represented with
 ![Stability test for dt = 1.99 and dt = 2.1, Harmonic oscillations](figures/stability_dt1.99_vs_2.1.png)
 
 
-**Figure 1 - Top: the energy stays bounded, but oscillates far from the theoretical value (up to about 50 times). Near the stability limit, the numerical oscillation is strongly distorted: the amplitude of x reaches about 10, instead of about 1.4. Bottom: the energy is clearly unstable and grows exponentially. Obtained by setting `dt` by hand in `tests/test_pusher_harmonic.c`.*
+*Figure 1 - Top: the energy stays bounded, but oscillates far from the theoretical value (up to about 50 times). Bottom: the energy is clearly unstable and grows exponentially. Obtained by setting `dt` by hand in `tests/test_pusher_harmonic.c`.*
 
 ## 3. Validation
 
@@ -93,7 +93,7 @@ Three electrons start at $x_0 = 0.5,\ 1,\ 2$ with $v_0 = 1$ in the field $E = x$
 
 ![Leapfrog on the harmonic test, dt = 0.1](figures/leapfrog_harmonic_dt0.1.png)
 
-*Figure 3 - Particle 2 ($x_0 = 1$, $v_0 = 1$), $\Delta t\,\omega_p = 0.1$. Top: the leapfrog keeps the exact amplitude but gradually drifts ahead in phase. Bottom: the energy oscillates within about $\pm 0.13\,\%$ of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (visible in `output/harmonic.txt`); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
+*Figure 3 - Particle 2 ($x_0 = 1$, $v_0 = 1$), $\Delta t \omega_p = 0.1$. Top: the leapfrog keeps the exact amplitude but gradually drifts ahead in phase. Bottom: the energy oscillates within about $\pm 0.13$ % of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (run make test and compare the maximum of x in output/harmonic.txt); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
 
 
 
@@ -119,7 +119,7 @@ so the exact phase grows by $\Delta t$ at each step. Both solutions have the sam
 
 To compare $\theta$ with $\Delta t$, expand $\cos\Delta t = 1 - \frac{\Delta t^2}{2} + \frac{\Delta t^4}{24} - \dots$ and write $\theta = \Delta t + \varepsilon$. To first order in $\varepsilon$,
 
-$$\cos\theta \approx \cos\Delta t - \varepsilon\sin\Delta t \approx 1 - \frac{\Delta t^2}{2} + \frac{\Delta t^4}{24} - \varepsilon\,\Delta t.$$
+$$\cos\theta \approx \cos\Delta t - \varepsilon\sin\Delta t \approx 1 - \frac{\Delta t^2}{2} + \frac{\Delta t^4}{24} - \varepsilon \Delta t.$$
 
 Identifying with $\cos\theta = 1 - \Delta t^2/2$ gives
 
@@ -127,14 +127,14 @@ $$\varepsilon = \theta - \Delta t \approx \frac{\Delta t^3}{24} > 0.$$
 
 The numerical solution turns slightly faster than the exact one. After $n = t/\Delta t$ steps, the phase error is
 
-$$n\,\varepsilon \approx \frac{t\,\Delta t^2}{24},$$
+$$n \varepsilon \approx \frac{t \Delta t^2}{24},$$
 
 which grows linearly in time and is second order in $\Delta t$. 
 
 
 ### Stable does not mean accurate.
 
-At $\Delta t\,\omega_p = 1.99$ the scheme is stable, yet the energy reaches about 50 times its exact value (Figure 1). Physical results require $\omega_p \Delta t \ll 2$.
+At $\Delta t \omega_p = 1.99$ the scheme is stable, yet the energy reaches about 50 times its exact value (Figure 1). Physical results require $\omega_p \Delta t \ll 2$.
 
 
 ### Prescribed fields only. 
