@@ -13,7 +13,7 @@ ax1.legend()
 
 ax2.plot(t, diff, ".-")
 ax2.set_xlabel(r"$t\,\omega_p$")
-ax2.set_ylabel(r"$x_th - x")
+ax2.set_ylabel(r"$x_{th} - x$")
 
 fig.tight_layout()
 fig.savefig("output/uniform.png", dpi=150)
