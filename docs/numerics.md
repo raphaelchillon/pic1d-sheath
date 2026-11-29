@@ -93,7 +93,7 @@ Three electrons start at $`x_0 = 0.5,\ 1,\ 2`$ with $`v_0 = 1`$ in the field $`E
 
 ![Leapfrog on the harmonic test, dt = 0.1](figures/leapfrog_harmonic_dt0.1.png)
 
-*Figure 3 - Particle 2 ($`x_0 = 1`$, $`v_0 = 1`$), $`\Delta t \omega_p = 0.1`$. Top: the leapfrog keeps the exact amplitude but gradually drifts ahead in phase. Bottom: the energy oscillates within about $`\pm 0.13`$ % of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (run make test and compare the maximum of x in output/harmonic.txt); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
+*Figure 3 - Particle 2 ($`x_0 = 1`$, $`v_0 = 1`$), $`\Delta t \omega_p = 0.1`$. Top: the leapfrog keeps a constant amplitude, very close to the exact one, but gradually drifts ahead in phase. Bottom: the energy oscillates within about $`\pm 0.13`$ % of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (run make test and compare the maximum of x in output/harmonic.txt); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
 
 
 
@@ -115,7 +115,7 @@ The exact solution is $`x(t) = A\cos(t + \varphi)`$. At the discrete times $`t^n
 
 $$x(t^n) = A\cos(n\Delta t + \varphi),$$
 
-so the exact phase grows by $`\Delta t`$ at each step. Both solutions have the same amplitude (the roots have modulus 1); they only differ by their phase increment, $`\theta`$ instead of $`\Delta t`$.
+so the exact phase grows by $`\Delta t`$ at each step. Both solutions keep a constant amplitude (the roots have modulus 1), and these amplitudes are very close; they mainly differ by their phase increment, $`\theta`$ instead of $`\Delta t`$.
 
 To compare $`\theta`$ with $`\Delta t`$, expand $`\cos\Delta t = 1 - \frac{\Delta t^2}{2} + \frac{\Delta t^4}{24} - \dots`$ and write $`\theta = \Delta t + \varepsilon`$. To first order in $`\varepsilon`$,
 
