@@ -34,7 +34,7 @@ Because of assumption 1, we are not allowing any ionization. Thus, we need anoth
 
 ### Equations 
 
-To describe the motion of particle, we will use Newton's second law with the electrostatic force (B is neglected due to assumption n.2): $`m  \frac{d\vec{v}}{dt} = q\vec{E}`$ 
+To describe the motion of the particles, we will use Newton's second law with the electrostatic force (B is neglected due to assumption n.2): $`m  \frac{d\vec{v}}{dt} = q\vec{E}`$ 
 
 For electrons: $`m_e  \frac{d\vec{v_{e}}}{dt} = -e\vec{E}`$
 
@@ -52,7 +52,7 @@ The system is a second order differential equation with two conditions: $`\phi(0
 
 Now, we will introduce multiple values in order to normalize our equations. Thus, let's use: 
 
-- The Debye scale $`\lambda_D`$. This is the characteristic length the plasmas needs in order to "screen off" a charge imbalance inside the plasma. To get its expression, we use the Boltzmann distribution on the electron density coupled with the Poisson equation. We then get $`\lambda_D = \sqrt{\frac{\epsilon_0 k_B T_e}{n_0 e^2}}`$. 
+- The Debye scale $`\lambda_D`$. This is the characteristic length the plasma needs in order to "screen off" a charge imbalance inside the plasma. To get its expression, we use the Boltzmann distribution on the electron density coupled with the Poisson equation. We then get $`\lambda_D = \sqrt{\frac{\epsilon_0 k_B T_e}{n_0 e^2}}`$. 
 
 
 - The plasma frequency $`\omega_p`$. Let's imagine a plasma with a uniform density of electrons and ions and let's move a whole column of electrons by a small quantity named $`\delta_x`$. The resulting potential caused by the density difference will create an electric field $`\vec{E}`$ that will push back the electrons. Using Newton's second law: 
