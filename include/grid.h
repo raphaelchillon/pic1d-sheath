@@ -17,4 +17,8 @@ struct grid {
 
 };
 
+int grid_init(struct grid *g, double L, int N_node); 
+
+void grid_free(struct grid *g); 
+
 #endif
