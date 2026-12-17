@@ -10,13 +10,11 @@ Grid initialization : creates grid, initialize every value and verify that the v
 int grid_init(struct grid *g, double L, int N_node){
     if(L<=0.0){ //checking if L > 0
         fprintf(stderr, "Error: absurd value for L. L must be strictly superior to 0 while L = %f here\n", L);
-        grid_free(g)
         return 1;
     }
 
     if(N_node<=1){ //checking if N_node > 1
         fprintf(stderr, "Error: absurd value for N_node. N_node must be strictly superior to 1 while N_node = %d here\n", N_node);
-        grid_free(g)
         return 1;
     }
 
@@ -38,7 +36,7 @@ int grid_init(struct grid *g, double L, int N_node){
     if (g->n_e == NULL || g->n_i == NULL || g->rho == NULL || g->E == NULL || g->phi == NULL)
             {  
             fprintf(stderr,"Error : not enough memory\n");
-            grid_free(g)
+            grid_free(g);
             return 1;
             } 
 
