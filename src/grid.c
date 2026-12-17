@@ -39,6 +39,7 @@ int grid_init(struct grid *g, double L, int N_node){
     g.E = calloc(N_node, sizeof(double));
     g.phi = calloc(N_node, sizeof(double));
 
+    return 0
     
 }
 
