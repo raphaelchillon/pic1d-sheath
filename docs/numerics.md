@@ -140,3 +140,30 @@ At $`\Delta t \omega_p = 1.99`$ the scheme is stable, yet the energy reaches abo
 ### Prescribed fields only. 
 
 These tests do not involve the self-consistent field, which will be validated separately.
+
+
+## 5. Charge deposition : the Cloud-In-Cell method. 
+
+Let's consider a grid, expanding from 0 to L. The idea is to subdivide the grid by steps of length $`\Delta x`$. We will then use the deposition method, to go from particles' positions to their density at each node of the grid. This will then allow us to compute the poisson equation on each node and to interpolate back the field in order to move the particle. The cycle then repeats. 
+
+
+For the grid, we have a few useful values : 
+
+- *N_node* for the number of macroparticles ; 
+
+- *W* for the weight of macroparticles (ie the number of real particles in each macroparticle) ; 
+
+- *n_specie* for the density of a specie on a node ; 
+
+
+### 5.1. CIC method
+
+In this part, we will consider the particle to be of a size $`\Delta x`$. Each node will have a domain of action, where every part of a particle included in it will have an effect on the node. This domain will expand from $`X_{node} - \frac{\Delta x}{2}`$ to $`X_{node} + \frac{\Delta x}{2}`$ where $`X_{node}`$ is the abscissa of a node. 
+
+Thus, to know which part of the particle positioned in x will be attributed to the node at its left, we need to calculate what is the shared 'area' between the two. It brings us to $`X_{j} + \frac{\Delta x}{2} - ( x - \frac{\Delta x}{2})`$. However, $`X_j + \Delta x = X_{j+1}`$, so the shared area is now $`X_{j+1} - x`$ (distance between x and the j+1-th node). Since $`X_{j+1} - x = \Delta x - (x - X_j)`$, if we normalize the value with $`\Delta x`$, we now get the relative weight of a particle positioned in x on its left node : 
+
+$$1 - a, \qquad a = \frac{x - X_j}{\Delta x}$$
+
+where $`j= \left\lfloor \frac{x}{\Delta x} \right\rfloor`$. The rest of the particle, $`a`$, goes to the right node $`X_{j+1}`$.
+
+
