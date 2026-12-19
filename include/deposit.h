@@ -16,6 +16,8 @@ This code declares two main function :
 #include "particles.h"
 #include "grid.h"
 
+
+
 int deposit(const struct grid *g, double *n_target, const struct specie *s); 
 
 void node_charge_density(struct grid *g); 
