@@ -31,7 +31,7 @@ int main(void){
 
     int error_status = 0;
 
-    //First test : one electron positionned in 1.5 (CIC weighting).
+    //First test : one electron positionned at x = 1.5 (CIC weighting).
 
     double positions_1[1] = {1.5};
     double expected_1[5] = {0, 0.5, 0.5, 0, 0};
@@ -53,7 +53,7 @@ int main(void){
 
     error_status += run_conservation_case(1000);
 
-    //Fifth test : one electron in x = 5, outside [0, 4] (the error message is expected).
+    //Fifth test : one electron at x = 5, outside [0, 4] (the error message is expected).
 
     error_status += run_out_of_domain_case();
 
