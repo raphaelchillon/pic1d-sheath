@@ -21,8 +21,8 @@ compare the results with sheath theory.
 
 ## Repository structure
 
-    include/   headers: particle and species structures, pusher interface
-    src/       numerical modules (pusher)
+    include/   headers: particle and species structures, pusher interface, grid & deposit interface
+    src/       numerical modules (pusher, grid, deposit)
     tests/     validation tests against analytical solutions
     scripts/   post-processing and figures (Python)
     docs/      physical model, numerical methods, validation figures
