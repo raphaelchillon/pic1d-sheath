@@ -5,7 +5,7 @@
 
 This code declares two main function : 
 
-    - the deposit of a specified specie to a target array from a grid: 'deposit'.
+    - the deposit of a specified specie to a target density array from a grid: 'deposit'.
     - the computation of the total charge density on each node: 'node_charge_density'.
 
 
@@ -16,8 +16,8 @@ This code declares two main function :
 #include "particles.h"
 #include "grid.h"
 
-int deposit(struct grid *g, double *target, struct specie *s); 
+int deposit(const struct grid *g, double *n_target, const struct specie *s); 
 
-int node_charge_density(struct grid *g); 
+void node_charge_density(struct grid *g); 
 
 #endif 
