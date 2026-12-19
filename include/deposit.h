@@ -6,7 +6,7 @@
 This code declares two main function : 
 
     - the deposit of a specified specie to a target array from a grid: 'deposit'.
-    - the releasing of the grid (memory): 'grid_free'.
+    - the computation of the total charge density on each node: 'node_charge_density'.
 
 
  */
@@ -18,6 +18,6 @@ This code declares two main function :
 
 int deposit(struct grid *g, double *target, struct specie *s); 
 
-int total_charge_density(struct grid *g); 
+int node_charge_density(struct grid *g); 
 
 #endif 
