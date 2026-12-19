@@ -5,8 +5,8 @@
 
 This code declares the structures for the grid and two main function : 
 
-    - the initialization of the grid 'grid_init'.
-    - the releasing of the grid (memory) 'grid_free'.
+    - the initialization of the grid: 'grid_init'.
+    - the releasing of the grid (memory): 'grid_free'.
 
 
 All quantities are in normalized units (see docs/model.md):
@@ -18,7 +18,7 @@ For the arrays (with a size of N_nodes) :
 
 
   density n_e, n_i     normalized by n_0 (density of electrons and ions)
-  charge rho           in elementary charges, e 
+  charge rho           in charge density, by e(n_0)
   E, phi               electric field & potential (normalized via docs\model.md)
  */
 
