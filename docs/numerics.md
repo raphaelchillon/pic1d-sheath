@@ -1,6 +1,6 @@
 # Numerical methods
 
-All quantities are normalized (see [model.md](model.md)): $`x`$ in $`\lambda_D`$, $`v`$ in $`v_{th}`$, $`t`$ in $`1/\omega_p`$, $`E`$ in $`E_0 = k_B T_e/(e\lambda_D)`$.
+All quantities are normalized (see [model.md](model.md)): $`x`$ in $`\lambda_D`$, $`v`$ in $`v_{th}`$, $`t`$ in $`1/\omega_p`$, $`E`$ in $`E_0 = k_B T_e/(e\lambda_D)`$, $`n`$ in $`n_0`$, $`\rho`$ in $`e n_0`$.
 
 ## 1. Time integration: the leapfrog scheme
 
@@ -31,16 +31,13 @@ Now, $`v(t+\Delta t/2) = v(t) + \frac{\Delta t}{2} a(t) + \frac{\Delta t^2}{8} \
 Because the leapfrog is using $`x(t+\Delta t) = x(t) + \Delta t v(t) + \frac{\Delta t^2}{2} a(t)`$, it is making a $`O(\Delta t^3)`$ error on each step. The leapfrog scheme is then more accurate than the Euler scheme, as it is a second order scheme. Indeed, reaching a time $`t`$ takes $`t/\Delta t`$ steps, so the error per step adds up to $`O(\Delta t^2)`$ at the end for the leapfrog (second order), and $`O(\Delta t)`$ for Euler (first order).
 
 
-
-
-
 **Initialization.** Initial conditions give $`x^0`$ and $`v^0`$ at the same time. The velocity is set back by half a step before the first push (`velocity_setback` in `src/pusher.c`):
 
 $`v^{-1/2} = v^0 - \frac{\Delta t}{2}\frac{q}{m}E^0.`$
 
 **Energy diagnostic.** Since $`x`$ and $`v`$ are not known at the same time, the energy at time $`n`$ uses the average of the two surrounding velocities:
 
-$`W^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)`$, where $`U = x^2/2`$ for the harmonic test.
+$`\mathcal{E}^n = \frac{1}{2} m \left(\frac{v^{n-1/2} + v^{n+1/2}}{2}\right)^2 + U(x^n)`$, where $`U = x^2/2`$ for the harmonic test.
 
 ## 2. Stability analysis
 
@@ -65,7 +62,7 @@ The stability condition is therefore, in physical units,
 
 $$\omega_p \Delta t < 2.$$
 
-However, accuracy requires much smaller steps, and this is well represented with these two graphs : 
+However, accuracy requires much smaller steps, and this is well represented with Figure 1 : 
 
 ![Stability test for dt = 1.99 and dt = 2.1, Harmonic oscillations](figures/stability_dt1.99_vs_2.1.png)
 
@@ -89,17 +86,32 @@ The leapfrog matches it to round-off ($`\sim 10^{-16}`$): for a constant force, 
 
 ### 3.2 Harmonic potential
 
-Three electrons start at $`x_0 = 0.5,\ 1,\ 2`$ with $`v_0 = 1`$ in the field $`E = x`$, and are followed for 100 periods with $`\Delta t = 0.1`$ (`tests/test_pusher_harmonic.c`). The exact solution is $`x(t) = x_0\cos t + v_0 \sin t`$, with constant energy $`W = (v_0^2 + x_0^2)/2`$.
+Three electrons start at $`x_0 = 0.5,\ 1,\ 2`$ with $`v_0 = 1`$ in the field $`E = x`$, and are followed for 100 periods with $`\Delta t = 0.1`$ (`tests/test_pusher_harmonic.c`). The exact solution is $`x(t) = x_0\cos t + v_0 \sin t`$, with constant energy $`\mathcal{E} = (v_0^2 + x_0^2)/2`$.
+
+We can also take a step back and compare it to Euler's scheme :
+
+$$v^{n+1} = v^{n} - \Delta t\, x^n, \qquad x^{n+1} = x^n + \Delta t\, v^{n} \tag{1}$$
+
+Thus, using the expression of the energy $`\mathcal{E}^{n+1} = \big((v^{n+1})^2 + (x^{n+1})^2\big)/2`$ with (1) :
+
+$$(v^n - \Delta t\, x^n)^2 + (x^n + \Delta t\, v^n)^2 = (1 + \Delta t^2)\big((v^n)^2 + (x^n)^2\big),$$
+
+since the cross terms $`-2\Delta t\, x^n v^n`$ and $`+2\Delta t\, x^n v^n`$ cancel. Hence $`\mathcal{E}^{n+1} = (1 + \Delta t^2)\,\mathcal{E}^{n}`$.
+
+After n steps, the energy has been multiplied by $`(1 + \Delta t^2)^n`$, thus resulting in *numerical heating*. For $`\Delta t = 0.1`$ over 100 periods ($`n \approx 6300`$ steps), this factor reaches about $`10^{27}`$. Euler is unstable for every $`\Delta t > 0`$, whereas the leapfrog keeps the energy bounded (Figure 3).
+
+
+
 
 ![Leapfrog on the harmonic test, dt = 0.1](figures/leapfrog_harmonic_dt0.1.png)
 
-*Figure 3 - Particle 2 ($`x_0 = 1`$, $`v_0 = 1`$), $`\Delta t \omega_p = 0.1`$. Top: the leapfrog keeps a constant amplitude, very close to the exact one, but gradually drifts ahead in phase. Bottom: the energy oscillates within about $`\pm 0.13`$ % of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), W is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (run make test and compare the maximum of x in output/harmonic.txt); at x = 0, the mean velocity is less than the theoretical one, so W is slightly below. Thus, W oscillates around the theoretical value, twice per period.*
+*Figure 3 - Particle 2 ($`x_0 = 1`$, $`v_0 = 1`$), $`\Delta t \omega_p = 0.1`$. Top: the leapfrog keeps a constant amplitude, very close to the exact one, but gradually drifts ahead in phase. Bottom: the energy oscillates within about $`\pm 0.13`$ % of its exact value, with the same band after 100 periods as at the start: the error is bounded and does not drift. The energy oscillation comes from the leapfrog: at the turning points (v = 0), $`\mathcal{E}`$ is slightly above the theoretical value, because the numerical amplitude of x is slightly larger than the exact one (run make test and compare the maximum of x in output/harmonic.txt); at x = 0, the mean velocity is less than the theoretical one, so $`\mathcal{E}`$ is slightly below. Thus, $`\mathcal{E}`$ oscillates around the theoretical value, twice per period.*
 
 
 
 ## 4. Limitations
 
-### Phase error
+### 4.1 Phase error
 
 For $`\Delta t < 2`$, the roots of the characteristic equation are complex conjugates of modulus 1, so they can be written $`r = e^{\pm i\theta}`$ for some angle $`\theta`$. Their sum is the opposite of the coefficient of $`r`$:
 
@@ -132,11 +144,82 @@ $$n \varepsilon \approx \frac{t \Delta t^2}{24},$$
 which grows linearly in time and is second order in $`\Delta t`$. 
 
 
-### Stable does not mean accurate.
+### 4.2 Stable does not mean accurate.
 
 At $`\Delta t \omega_p = 1.99`$ the scheme is stable, yet the energy reaches about 50 times its exact value (Figure 1). Physical results require $`\omega_p \Delta t \ll 2`$.
 
 
-### Prescribed fields only. 
+### 4.3 Prescribed fields only. 
 
 These tests do not involve the self-consistent field, which will be validated separately.
+
+
+
+## 5. Charge deposition : the Cloud-In-Cell method. 
+
+Let's consider a grid, extending from 0 to L. The idea is to subdivide the grid by steps of length $`\Delta x = L/(N_{node} - 1)`$. We will then use the deposition method, to go from particles' positions to their density at each node of the grid. This will then allow us to solve the Poisson equation on each node and to interpolate back the field in order to move the particles. The cycle then repeats. 
+
+
+For the grid, we have a few useful values : 
+
+- *N_node* for the number of nodes of our mesh ; 
+
+- *W* for the weight of macroparticles by $`n_0`$ (ie the number of real particles in each macroparticle) ; It is necessary for the density to not depend on the number of macroparticles. Indeed, with the normalized formula $`W = \frac{L}{N_{macrop}}`$, if we double the number of macroparticles, the weight of each will decrease by half : thus, the total density will stay constant. 
+
+- *n_specie* for the density of a species on a node ; 
+
+
+### 5.1 CIC method
+
+In this part, we will consider the particle to be of a size $`\Delta x`$. Each node will have a domain of action, where every part of a particle included in it will have an effect on the node. This domain will extend from $`X_{node} - \frac{\Delta x}{2}`$ to $`X_{node} + \frac{\Delta x}{2}`$ where $`X_{node}`$ is the abscissa of a node. 
+
+Thus, to know which part of the particle positioned at x will be attributed to the node at its left, we need to calculate what is the shared length between the two. It brings us to $`X_{j} + \frac{\Delta x}{2} - ( x - \frac{\Delta x}{2})`$. However, $`X_j + \Delta x = X_{j+1}`$, so the shared length is now $`X_{j+1} - x`$ (distance between x and the j+1-th node). Since $`X_{j+1} - x = \Delta x - (x - X_j)`$, if we normalize the value with $`\Delta x`$, we now get the relative weight of a particle positioned at x on its left node : 
+
+$$1 - a, \qquad a = \frac{x - X_j}{\Delta x}$$
+
+where $`j= \left\lfloor \frac{x}{\Delta x} \right\rfloor`$. The rest of the particle, $`a`$, goes to the right node $`X_{j+1}`$.
+
+We can now compute the density at each node with the formula
+
+$$n_j = \frac{W}{l_j} \sum_{p} S_j(x_p)$$
+
+where $`S_j(x_p)`$ is the fraction given by the particle $`p`$ to the node $`j`$ ($`1 - a`$, $`a`$ or 0) and $`l_j`$ is the length of the node. Using it, we get $`\tilde{\rho}_j = n_{i,j} - n_{e,j}`$. This will be useful for solving the Poisson equation.
+
+
+We have a few points of interest : 
+
+
+- The length of the nodes placed at x = 0 and x = L. These nodes count as half-cells with a length of $`\frac{\Delta x}{2}`$. If this wasn't the case, a uniform plasma would have a smaller density (0.5) at the bounds than at the middle (1) thus resulting in a contradiction. 
+
+- Charge conservation : because we apply 1-a to the left node and a to the right node, each particle deposits exactly its charge on the two nodes. Thus, as the test number 4 states in `tests/test_deposit.c`, we have the equality $`\sum_j n_j l_j = N W`$, where $`l_j`$ is the length of the jth node. 
+
+- Limit cases :
+    1. a particle at x = L gives $`j = N_{node} - 1`$ : there is no node $`j+1`$, so the whole particle goes to the last node.
+    2. if a particle is out of bounds, no computation shall be done : deposit sends an error message indicating the position and returns 1. In the full PIC loop, particles reaching the walls will be absorbed before the deposition, so a particle out of bounds at this stage means a bug elsewhere : this check is a safeguard.
+    3. the target array is reset to zero at each call, since deposit will be called at every time step.
+
+
+### 5.2 Validation of the CIC method
+
+All tests use a grid with $`L = 4`$ and $`N_{node} = 5`$, so $`\Delta x = 1`$ and the nodes are at $`x = 0, 1, 2, 3, 4`$.
+
+
+This deposit method was validated using 5 tests (`tests/test_deposit.c`) :
+
+- one electron, positioned at x = 1.5. 
+
+- two electrons, including one at x = L, to verify the boundary condition and half-cells condition. 
+
+- 8 evenly spaced electrons, to verify the uniformity of the density.
+
+- 1000 electrons, with random positions, to verify charge conservation. 
+
+- one electron at x = 5, out of bounds, to check that deposit refuses it and returns 1. 
+
+**All cases pass.** 
+
+
+### 5.3 Other method considered 
+
+We could have used the Nearest-Grid-Point (NGP) method. However, while this also conserves charge, it is much noisier when a particle's charge jumps from one node to another at the middle of each cell. We then chose not to use this one.
+

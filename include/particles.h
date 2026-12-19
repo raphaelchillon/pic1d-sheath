@@ -5,7 +5,7 @@
 
 This code declares the structures for the PIC code.
 
-Particle and species data structures.
+Macroparticle and species data structures.
 
 All quantities are in normalized units (see docs/model.md):
   position x   in Debye lengths, lambda_D
@@ -15,6 +15,8 @@ All quantities are in normalized units (see docs/model.md):
   charge q     in elementary charges, e
   mass m       in electron masses, m_e
  */
+
+
 
 struct particle {
 
@@ -28,7 +30,9 @@ struct specie {
     double q; 
     double m; 
     struct particle *p; 
-    int number; //number of particles inside the specie
+    int number; //number of macroparticles inside the specie
+
+    double W; //weight of the macroparticles. Formula : W = L/N_macroparticles in normalized values. 
 
 };
 
