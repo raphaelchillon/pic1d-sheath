@@ -26,7 +26,7 @@ int main(void){
     int N_values_size = sizeof(N_values)/sizeof(N_values[0]);
 
 
-    printf("#dx        error phi         error E \n");
+    printf("#dx                 error phi           error E \n");
 
 
     for(int i =0; i<N_values_size; i++){
