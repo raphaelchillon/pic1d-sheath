@@ -4,7 +4,7 @@ CFLAGS = -Wall -Wextra -g -Iinclude
 LDLIBS = -lm
 
 HEADERS = include/particles.h include/pusher.h include/grid.h include/deposit.h include/poisson.h
-TESTS   = build/test_pusher_uniform build/test_pusher_harmonic build/test_grid build/test_deposit build/test_poisson
+TESTS   = build/test_pusher_uniform build/test_pusher_harmonic build/test_grid build/test_deposit build/test_poisson build/test_poisson_convergence
 
 # Default target: build all tests
 all: $(TESTS)
@@ -15,24 +15,19 @@ build/pusher.o: src/pusher.c $(HEADERS)
 	$(CC) $(CFLAGS) -c src/pusher.c -o build/pusher.o
 
 # Grid module
-
 build/grid.o: src/grid.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/grid.c -o build/grid.o
 
 # Deposit module
-
 build/deposit.o: src/deposit.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/deposit.c -o build/deposit.o
 
 # Poisson module
-
 build/poisson.o: src/poisson.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/poisson.c -o build/poisson.o
-
-
 	
 
 # Test executables
@@ -48,9 +43,12 @@ build/test_grid: tests/test_grid.c build/grid.o $(HEADERS)
 build/test_deposit: tests/test_deposit.c build/deposit.o build/grid.o $(HEADERS)
 	$(CC) $(CFLAGS) tests/test_deposit.c build/deposit.o build/grid.o -o build/test_deposit $(LDLIBS)
 
-
 build/test_poisson: tests/test_poisson.c build/poisson.o build/grid.o $(HEADERS)
 	$(CC) $(CFLAGS) tests/test_poisson.c build/poisson.o build/grid.o -o build/test_poisson $(LDLIBS)
+
+build/test_poisson_convergence: tests/test_poisson_convergence.c build/poisson.o build/grid.o $(HEADERS)
+	$(CC) $(CFLAGS) tests/test_poisson_convergence.c build/poisson.o build/grid.o -o build/test_poisson_convergence $(LDLIBS)
+
 
 # Run all tests and save their output
 test: $(TESTS)
@@ -60,6 +58,7 @@ test: $(TESTS)
 	./build/test_grid
 	./build/test_deposit
 	./build/test_poisson
+	./build/test_poisson_convergence > output/poisson_convergence
 
 # Build the figures from the outputs
 figures: test
