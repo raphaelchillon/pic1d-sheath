@@ -58,7 +58,7 @@ test: $(TESTS)
 	./build/test_grid
 	./build/test_deposit
 	./build/test_poisson
-	./build/test_poisson_convergence > output/poisson_convergence
+	./build/test_poisson_convergence > output/poisson_convergence.txt
 
 # Build the figures from the outputs
 figures: test
