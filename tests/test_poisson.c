@@ -153,9 +153,55 @@ int main(void){
     } else {printf("Test 4 (no interior node): PASS \n");}
 
 
+
+
+
+
+//Fifth test : Electric field. 
+
+    struct grid g_5; //grid initialization with rho = 1
+    if (grid_init(&g_5, 4., 9) != 0) {
+        printf("Test 5: FAIL (grid_init failed) \n");
+        return 1;
+    }
+
+    for(int i=0; i<g_5.N_node;i++){
+        g_5.rho[i] = 1; 
+    }
+
+    if (poisson_solve(&g_5) != 0) {
+        printf("Test 5: FAIL (poisson_solve failed) \n");
+        grid_free(&g_5);
+        return 1;
+    }
+
+    field_from_potential(&g_5);
+
+
+    double expected_values_5[g_5.N_node];
+
+    for(int i=0; i<g_5.N_node; i++){
+
+        double x = i * g_5.dx; 
+        expected_values_5[i] = x - g_5.L / 2;
+
+    }
+
+
+    error_status_local = compare_array(g_5.E, expected_values_5, g_5.N_node);
+    error_status_global += error_status_local;
+
+    grid_free(&g_5);
+
+    if(error_status_local==1){printf("Test 5 (Electric field): FAIL \n");
+    } else {printf("Test 5 (Electric field): PASS \n");}
+
+
+
+
+
+
     return (error_status_global != 0);
-
-
 
 }
 
