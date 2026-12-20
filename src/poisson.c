@@ -42,7 +42,7 @@ int poisson_solve(struct grid *g){
     g->phi[0]=0;
     g->phi[g->N_node-1]=0;
 
-    //Recalculating the values with phi[N_nodes - 1] = 0
+    //Recalculating the values with phi[N_node - 1] = 0
 
     for(int i=g->N_node-2; i>0; i--){
 
@@ -53,4 +53,24 @@ int poisson_solve(struct grid *g){
     free(p);
     free(q);
     return 0; 
+}
+
+
+
+void field_from_potential(struct grid *g){
+
+    // Field calculation for interior nodes 
+
+    for(int i=1; i<g->N_node-1; i++){
+
+        g->E[i] = - (g->phi[i+1] - g->phi[i-1])/(2*g->dx);
+
+
+    }
+
+    // Field calculation for boundary nodes
+    
+    g->E[0] = (g->phi[2] - 4*g->phi[1] + 3*g->phi[0])/(2*g->dx);
+    g->E[g->N_node-1] = (g->phi[g->N_node-3] - 4*g->phi[g->N_node-2] + 3*g->phi[g->N_node-1])/(-2*g->dx);
+
 }
