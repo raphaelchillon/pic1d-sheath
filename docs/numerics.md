@@ -223,3 +223,141 @@ This deposit method was validated using 5 tests (`tests/test_deposit.c`) :
 
 We could have used the Nearest-Grid-Point (NGP) method. However, while this also conserves charge, it is much noisier when a particle's charge jumps from one node to another at the middle of each cell. We then chose not to use this one.
 
+
+## 6. Poisson solver and electric field. 
+
+### 6.1 Equation and boundary conditions
+
+Using what we did regarding the normalization, our Poisson equation writes itself as : 
+
+$$\frac{d^2\phi}{dx^2} = -\tilde{\rho}, \qquad \tilde{\rho} = n_i - n_e$$
+
+
+Furthermore, we have two boundary conditions : $`\phi(0) = \phi(L) = 0`$. This is due to the two walls being grounded, as our model states in [model.md](model.md). 
+
+Following this, this equation will only be used with interior nodes, as the boundary nodes are already known. 
+
+### 6.2 Discretization
+
+
+Using Taylor, we can write : 
+
+$$\begin{aligned} \phi(x+\Delta x) &= \phi + \Delta x\,\phi' + \frac{\Delta x^2}{2}\phi'' + \frac{\Delta x^3}{6}\phi''' + \frac{\Delta x^4}{24}\phi'''' + \dots \\ \phi(x-\Delta x) &= \phi - \Delta x\,\phi' + \frac{\Delta x^2}{2} \phi'' - \frac{\Delta x^3}{6}\phi''' + \frac{\Delta x^4}{24}\phi'''' - \dots \end{aligned}$$
+
+
+Thus, 
+
+$$ \phi(x+\Delta x) + \phi(x-\Delta x) = 2 \phi + \Delta x^2 \phi'' + O(\Delta x^4)$$ 
+
+We get : 
+
+$$ \frac{\phi(x+\Delta x) + \phi(x-\Delta x) - 2\phi}{\Delta x^2} = \phi'' + O(\Delta x^2) \approx \phi''$$ 
+
+
+Finally, $`\phi(x \pm \Delta x) = \phi_{j \pm 1}`$ at the node $`x = X_j`$. Combined with the Poisson equation, the following equation is verified on each interior node :
+
+$$\frac{\phi_{j+1} - 2\phi_j + \phi_{j-1}}{\Delta x^2} = -\tilde{\rho}_j, \qquad j = 1, \dots, N_{node} - 2$$
+
+with $`\phi_0 = \phi_{N_{node}-1} = 0`$. This gives $`N_{node} - 2`$ equations for $`N_{node} - 2`$ unknowns, with an error in $`O(\Delta x^2)`$.
+
+This brings us to a matrix system, where $`N = N_{node}`$ :
+
+$$
+\begin{pmatrix}
+-2 & 1 & & & \\
+1 & -2 & 1 & & \\
+ & \ddots & \ddots & \ddots & \\
+ & & 1 & -2 & 1 \\
+ & & & 1 & -2
+\end{pmatrix}
+\begin{pmatrix} \phi_1 \\ \phi_2 \\ \vdots \\ \phi_{N-3} \\ \phi_{N-2} \end{pmatrix}
+= -\Delta x^2
+\begin{pmatrix} \tilde{\rho}_1 \\ \tilde{\rho}_2 \\ \vdots \\ \tilde{\rho}_{N-3} \\ \tilde{\rho}_{N-2} \end{pmatrix}
+$$
+
+The matrix is tridiagonal : each equation only links a node to its two neighbours.
+
+### 6.3 Thomas algorithm
+
+The Thomas algorithm solves this system in two passes.
+
+**Forward sweep.** We express each $`\phi_j`$ as a function of the next one, $`\phi_{j+1}`$. Suppose that the previous line gave $`\phi_{j-1} = p_{j-1}\,\phi_j + q_{j-1}`$. Substituting it into the equation of node $`j`$ and isolating $`\phi_j`$ gives $`\phi_j = p_j\,\phi_{j+1} + q_j`$, with :
+
+$$p_j = \frac{1}{2 - p_{j-1}}, \qquad q_j = \frac{\Delta x^2\,\tilde{\rho}_j + q_{j-1}}{2 - p_{j-1}}$$
+
+Since $`\phi_0 = 0`$, the chain starts with $`p_0 = q_0 = 0`$, and the sweep goes from $`j = 1`$ to $`j = N-2`$.
+
+**Back substitution.** At the last interior node, $`\phi_{N-1} = 0`$ is known, so $`\phi_{N-2} = q_{N-2}`$. We then go back up with $`\phi_j = p_j\,\phi_{j+1} + q_j`$, from $`j = N-2`$ down to $`j = 1`$.
+
+**Why this method rather than another ?**
+
+- It is fast : the cost is $`O(N)`$ (one loop down, one loop up), whereas a Gaussian elimination on the full matrix costs $`O(N^3)`$. This matters, since Poisson is solved at every time step.
+- It needs little memory : two arrays $`p`$ and $`q`$ instead of an $`N \times N`$ matrix that is almost entirely made of zeros.
+- It is exact : it is a direct method. It thus gives the exact solution of the discrete system, up to round-off.
+- It is stable here : let's suppose that $`0 \leq p_j < 1`$. Then $`2 - p_j`$ is between 1 and 2, so $`p_{j+1} = 1/(2 - p_j)`$ is between 1/2 and 1, and stays below 1. Because the initialization states that $`p_0 = 0`$, it is true by induction for all $`j`$ from 0 to $`N - 2`$ : we never divide by zero.
+
+### 6.4 Electric field
+
+Once $`\phi`$ is known on every node, we compute the electric field $`E = -\frac{d\phi}{dx}`$. As for the Poisson equation, we want a second order scheme everywhere.
+
+**Interior nodes.** This time, we subtract the two Taylor expansions instead of adding them : the even terms ($`\phi`$ and $`\phi''`$) cancel, and we get
+
+$$\phi(x+\Delta x) - \phi(x-\Delta x) = 2\Delta x\,\phi' + \frac{\Delta x^3}{3}\phi''' + O(\Delta x^5)$$
+
+Dividing by $`2\Delta x`$, we get $`\phi' = \frac{\phi_{j+1} - \phi_{j-1}}{2\Delta x} + O(\Delta x^2)`$, thus :
+
+$$E_j = -\frac{\phi_{j+1} - \phi_{j-1}}{2\Delta x}, \qquad j = 1, \dots, N-2$$
+
+**Boundary nodes.** At the walls, there is a neighbour on one side only. The simplest formula, $`(\phi_1 - \phi_0)/\Delta x`$, is only first order : it would be the least accurate point of the code, exactly where the sheath forms. To stay second order, we use one more node. At $`x = 0`$ :
+
+$$
+\begin{aligned}
+\phi_1 &= \phi_0 + \Delta x\,\phi' + \frac{\Delta x^2}{2}\phi'' + O(\Delta x^3) \\
+\phi_2 &= \phi_0 + 2\Delta x\,\phi' + 2\Delta x^2\phi'' + O(\Delta x^3)
+\end{aligned}
+$$
+
+Multiplying the first line by 4 and subtracting the second one cancels the $`\phi''`$ terms : $`4\phi_1 - \phi_2 = 3\phi_0 + 2\Delta x\,\phi' + O(\Delta x^3)`$. Thus :
+
+$$E_0 = \frac{3\phi_0 - 4\phi_1 + \phi_2}{2\Delta x}$$
+
+By symmetry (replacing $`\Delta x`$ by $`-\Delta x`$), at $`x = L`$ :
+
+$$E_{N-1} = -\frac{3\phi_{N-1} - 4\phi_{N-2} + \phi_{N-3}}{2\Delta x}$$
+
+Both formulas are second order, but their error constant is twice larger than the centered one ($`\frac{\Delta x^2}{3}\phi'''`$ instead of $`\frac{\Delta x^2}{6}\phi'''`$). This is implemented in `field_from_potential` (`src/poisson.c`).
+
+
+### 6.5 Validation
+
+All tests of `tests/test_poisson.c` use $`L = 4`$ and a tolerance of $`10^{-12}`$ :
+
+- $`\tilde{\rho} = 0`$, $`N = 5`$ : $`\phi`$ must be 0 everywhere.
+
+- $`\tilde{\rho} = 1`$, $`N = 5`$ : $`\phi = (0,\ 1.5,\ 2,\ 1.5,\ 0)`$, computed by hand with the Thomas algorithm.
+
+- $`\tilde{\rho} = 1`$, $`N = 9`$ ($`\Delta x = 0.5`$) : $`\phi`$ is compared to the exact solution $`\phi(x) = x(L - x)/2`$. Since $`\Delta x \neq 1`$, this test checks the $`\Delta x^2`$ factor of the second member.
+
+- $`N = 2`$ : there is no interior node, so `poisson_solve` must refuse the grid and return 1.
+
+- the electric field on the same grid as the third test, compared to $`E(x) = x - L/2`$ ($`-2`$ at $`x = 0`$, $`0`$ at the centre, $`+2`$ at $`x = L`$). This checks both the interior and the boundary formulas.
+
+**All cases pass.**
+
+**Why these tests are exact.** With $`\tilde{\rho} = 1`$, integrating $`\phi'' = -1`$ twice with $`\phi(0) = \phi(L) = 0`$ gives a parabola. Its third and fourth derivatives are zero, so all the error terms of our schemes ($`\phi'''`$ for the field, $`\phi''''`$ for Poisson) vanish : the schemes are exact, and the only remaining error is round-off ($`\sim 10^{-16}`$). These tests therefore check the implementation (any difference above $`10^{-12}`$ is a bug), but they cannot prove that the schemes are second order.
+
+**Convergence study.** To measure the order, we need a solution whose derivatives do not vanish. We take $`\tilde{\rho}(x) = \sin(\pi x / L)`$ (`tests/test_poisson_convergence.c`), for four reasons :
+
+- all its derivatives are non-zero, so the error is not zero and can be measured ;
+
+- the exact solution is easy to find, since differentiating a sine twice gives a sine : $`\phi(x) = (L/\pi)^2 \sin(\pi x/L)`$ and $`E(x) = -(L/\pi)\cos(\pi x/L)`$ ;
+
+- it satisfies the boundary conditions by itself, since $`\sin(0) = \sin(\pi) = 0`$ ;
+
+- its derivatives are all bounded, so the Taylor expansions hold and the error behaves as $`C\,\Delta x^2`$.
+
+We solve on six grids, from $`N = 11`$ to $`N = 321`$ ($`\Delta x`$ from 0.4 to 0.0125, divided by 2 each time), and measure the maximum error on $`\phi`$ and on $`E`$. If the error is $`C\,\Delta x^2`$, then $`\log(\text{error}) = \log C + 2\log \Delta x`$ : on a log-log plot, the points must follow a line of slope 2.
+
+![Convergence of the Poisson solver and of the electric field](figures/poisson_convergence_sinus.png)
+
+*Figure 4 - Maximum error on $`\phi`$ (top) and on $`E`$ (bottom) as a function of $`\Delta x`$. The dashed lines have a slope of 2 and start from the first point. The error is divided by 4 each time $`\Delta x`$ is divided by 2 : both schemes, including the boundary formulas for the field, are second order.*
