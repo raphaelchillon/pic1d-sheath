@@ -34,9 +34,15 @@ int main(void){
 
         //Computing the parameters
 
-        grid_init(&g, 4.0, N_values[i]); 
+        if (grid_init(&g, 4.0, N_values[i])) {
+
+            fprintf(stderr, "Convergence Test: FAIL (grid_init failed) \n");
+            return 1;
+
+        }
 
 
+    
         double local_error_phi[g.N_node];
         double local_error_E[g.N_node];
 
@@ -50,7 +56,14 @@ int main(void){
 
         //Regular solving
 
-        poisson_solve(&g);
+        if (poisson_solve(&g) != 0) {
+
+            fprintf(stderr,"Convergence Test: FAIL (poisson_solve failed) \n");
+            grid_free(&g);
+            return 1;
+
+        }; 
+
         field_from_potential(&g);
 
         //computing the error with the theoretical solution
