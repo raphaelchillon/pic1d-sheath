@@ -3,7 +3,7 @@ CC     = gcc
 CFLAGS = -Wall -Wextra -g -Iinclude
 LDLIBS = -lm
 
-HEADERS = include/particles.h include/pusher.h include/grid.h include/deposit.h
+HEADERS = include/particles.h include/pusher.h include/grid.h include/deposit.h include/poisson.h
 TESTS   = build/test_pusher_uniform build/test_pusher_harmonic build/test_grid build/test_deposit
 
 # Default target: build both tests
@@ -25,6 +25,11 @@ build/grid.o: src/grid.c $(HEADERS)
 build/deposit.o: src/deposit.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/deposit.c -o build/deposit.o
+
+	
+build/poisson.o: src/poisson.c $(HEADERS)
+	mkdir -p build
+	$(CC) $(CFLAGS) -c src/poisson.c -o build/poisson.o
 
 
 	
