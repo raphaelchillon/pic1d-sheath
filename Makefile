@@ -4,9 +4,9 @@ CFLAGS = -Wall -Wextra -g -Iinclude
 LDLIBS = -lm
 
 HEADERS = include/particles.h include/pusher.h include/grid.h include/deposit.h include/poisson.h
-TESTS   = build/test_pusher_uniform build/test_pusher_harmonic build/test_grid build/test_deposit
+TESTS   = build/test_pusher_uniform build/test_pusher_harmonic build/test_grid build/test_deposit build/test_poisson
 
-# Default target: build both tests
+# Default target: build all tests
 all: $(TESTS)
 
 # Pusher module
@@ -26,7 +26,8 @@ build/deposit.o: src/deposit.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/deposit.c -o build/deposit.o
 
-	
+# Poisson module
+
 build/poisson.o: src/poisson.c $(HEADERS)
 	mkdir -p build
 	$(CC) $(CFLAGS) -c src/poisson.c -o build/poisson.o
@@ -47,13 +48,18 @@ build/test_grid: tests/test_grid.c build/grid.o $(HEADERS)
 build/test_deposit: tests/test_deposit.c build/deposit.o build/grid.o $(HEADERS)
 	$(CC) $(CFLAGS) tests/test_deposit.c build/deposit.o build/grid.o -o build/test_deposit $(LDLIBS)
 
-# Run both tests and save their output
+
+build/test_poisson: tests/test_poisson.c build/poisson.o build/grid.o $(HEADERS)
+	$(CC) $(CFLAGS) tests/test_poisson.c build/poisson.o build/grid.o -o build/test_poisson $(LDLIBS)
+
+# Run all tests and save their output
 test: $(TESTS)
 	mkdir -p output
 	./build/test_pusher_uniform > output/uniform.txt
 	./build/test_pusher_harmonic > output/harmonic.txt
 	./build/test_grid
 	./build/test_deposit
+	./build/test_poisson
 
 # Build the figures from the outputs
 figures: test
