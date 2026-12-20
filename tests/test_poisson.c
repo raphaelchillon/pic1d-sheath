@@ -49,8 +49,50 @@ int main(void){
     } else {printf("Test 1: PASS \n");}
 
 
+
+
+
+    //Second test : rho is uniform with the value 1. 
+
+    struct grid g_2; //grid initialization with rho = 1
+    if (grid_init(&g_2, 4., 5) != 0) {
+        printf("Test 2: FAIL (grid_init failed) \n");
+        return 1;
+    }
+
+    for(int i=0; i<g_2.N_node;i++){
+        g_2.rho[i] = 1; 
+    }
+
+    if (poisson_solve(&g_2) != 0) {
+        printf("Test 2: FAIL (poisson_solve failed) \n");
+        grid_free(&g_2);
+        return 1;
+    }
+
+
+    double expected_values_2[5] = {0.,1.5,2.,1.5,0.};
+
+
+    error_status_local = compare_array(g_2.phi, expected_values_2, g_2.N_node);
+    error_status_global += error_status_local;
+
+    grid_free(&g_2);
+
+    if(error_status_local==1){printf("Test 2: FAIL \n");
+    } else {printf("Test 2: PASS \n");}
+
+
     return (error_status_global != 0);
+
+
+
 }
+
+
+
+
+
 
 
 
